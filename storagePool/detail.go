@@ -9,7 +9,7 @@ import (
 
 // Dump returns the full pool description as a typed model.
 // ref is a pool name or UUID. Equivalent to virsh pool-dumpxml.
-func (c *Connection) Dump(ref string, xmlFlags utilities.XMLFlags) (detail Detail, err error) {
+func (c *Connection) Dump(ref string, xmlFlags utilities.PoolXMLFlags) (detail Detail, err error) {
 	pool, err := c.lookupPool(ref)
 	if err != nil {
 		return Detail{}, err

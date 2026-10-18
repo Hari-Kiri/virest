@@ -115,7 +115,7 @@ func TestLifecycleOps(t *testing.T) {
 	}{
 		{
 			name: "build",
-			call: func() error { return conn.Build("abc", utilities.Flags.Build.New) },
+			call: func() error { return conn.Build("abc", utilities.Flags.Pool.Build.New) },
 			check: func(t *testing.T) {
 				if pool.buildFlags != libvirt.STORAGE_POOL_BUILD_NEW {
 					t.Fatalf("flags=%v", pool.buildFlags)
@@ -124,7 +124,7 @@ func TestLifecycleOps(t *testing.T) {
 		},
 		{
 			name: "start",
-			call: func() error { return conn.Start("abc", utilities.Flags.Create.Normal) },
+			call: func() error { return conn.Start("abc", utilities.Flags.Pool.Create.Normal) },
 			check: func(t *testing.T) {
 				if pool.createFlags != libvirt.STORAGE_POOL_CREATE_NORMAL {
 					t.Fatalf("flags=%v", pool.createFlags)
@@ -137,7 +137,7 @@ func TestLifecycleOps(t *testing.T) {
 		},
 		{
 			name: "delete",
-			call: func() error { return conn.Delete("abc", utilities.Flags.Delete.Normal) },
+			call: func() error { return conn.Delete("abc", utilities.Flags.Pool.Delete.Normal) },
 			check: func(t *testing.T) {
 				if pool.deleteFlags != libvirt.STORAGE_POOL_DELETE_NORMAL {
 					t.Fatalf("flags=%v", pool.deleteFlags)

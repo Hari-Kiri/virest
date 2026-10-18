@@ -43,15 +43,15 @@ func TestIntegrationLifecycle(t *testing.T) {
 	}
 	t.Cleanup(func() {
 		_ = conn.Destroy(uuid)
-		_ = conn.Delete(uuid, utilities.Flags.Delete.Normal)
+		_ = conn.Delete(uuid, utilities.Flags.Pool.Delete.Normal)
 		_ = conn.Undefine(uuid)
 	})
 
-	if err := conn.Build(uuid, utilities.Flags.Build.New); err != nil {
+	if err := conn.Build(uuid, utilities.Flags.Pool.Build.New); err != nil {
 		// Some dir pools do not need build; continue if already built.
 		t.Logf("build: %v", err)
 	}
-	if err := conn.Start(uuid, utilities.Flags.Create.Normal); err != nil {
+	if err := conn.Start(uuid, utilities.Flags.Pool.Create.Normal); err != nil {
 		t.Fatalf("start: %v", err)
 	}
 	info, err := conn.Info(uuid)

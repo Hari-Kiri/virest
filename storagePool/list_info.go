@@ -46,7 +46,7 @@ func (c *Connection) Info(ref string) (info Info, err error) {
 
 // List returns storage pools matching listFlags, with XML size fields using xmlFlags.
 // Primary API equivalent to virsh pool-list.
-func (c *Connection) List(listFlags utilities.ListFlags, xmlFlags utilities.XMLFlags) ([]PoolSummary, error) {
+func (c *Connection) List(listFlags utilities.PoolListFlags, xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
 	pools, err := c.hv.ListAllStoragePools(listFlags.Libvirt())
 	if err != nil {
 		return nil, wrap("list storage pools", err)
@@ -71,18 +71,18 @@ func (c *Connection) List(listFlags utilities.ListFlags, xmlFlags utilities.XMLF
 }
 
 // ListActive lists active pools (virsh pool-list default).
-func (c *Connection) ListActive(xmlFlags utilities.XMLFlags) ([]PoolSummary, error) {
-	return c.List(utilities.Flags.List.Active, xmlFlags)
+func (c *Connection) ListActive(xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
+	return c.List(utilities.Flags.Pool.List.Active, xmlFlags)
 }
 
 // ListInactive lists inactive pools (virsh pool-list --inactive).
-func (c *Connection) ListInactive(xmlFlags utilities.XMLFlags) ([]PoolSummary, error) {
-	return c.List(utilities.Flags.List.Inactive, xmlFlags)
+func (c *Connection) ListInactive(xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
+	return c.List(utilities.Flags.Pool.List.Inactive, xmlFlags)
 }
 
 // ListAll lists active and inactive pools (virsh pool-list --all).
-func (c *Connection) ListAll(xmlFlags utilities.XMLFlags) ([]PoolSummary, error) {
-	return c.List(utilities.Flags.List.Active|utilities.Flags.List.Inactive, xmlFlags)
+func (c *Connection) ListAll(xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
+	return c.List(utilities.Flags.Pool.List.Active|utilities.Flags.Pool.List.Inactive, xmlFlags)
 }
 
 func summarizePool(pool poolHandle, xmlFlags libvirt.StorageXMLFlags) (PoolSummary, error) {

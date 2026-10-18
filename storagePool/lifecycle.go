@@ -15,7 +15,7 @@ func marshalPool(storagePool utilities.StoragePool) (string, error) {
 // Define creates a new inactive storage pool from the given model.
 // On success it returns the UUID of the defined pool.
 // Equivalent to virsh pool-define.
-func (c *Connection) Define(storagePool utilities.StoragePool, flags utilities.DefineFlags) (uuid string, err error) {
+func (c *Connection) Define(storagePool utilities.StoragePool, flags utilities.PoolDefineFlags) (uuid string, err error) {
 	xmlConfig, err := marshalPool(storagePool)
 	if err != nil {
 		return "", err
@@ -37,7 +37,7 @@ func (c *Connection) Define(storagePool utilities.StoragePool, flags utilities.D
 // DefineAs defines an inactive pool from virsh-style -as parameters.
 // On success it returns the UUID of the defined pool.
 // Equivalent to virsh pool-define-as.
-func (c *Connection) DefineAs(params utilities.DefineAsParams, flags utilities.DefineFlags) (string, error) {
+func (c *Connection) DefineAs(params utilities.DefineAsParams, flags utilities.PoolDefineFlags) (string, error) {
 	model, err := params.BuildModel()
 	if err != nil {
 		return "", wrap("build pool model", err)
@@ -48,7 +48,7 @@ func (c *Connection) DefineAs(params utilities.DefineAsParams, flags utilities.D
 // CreateTransient creates and starts a transient (non-persistent) pool from the model.
 // On success it returns the UUID of the created pool.
 // Equivalent to virsh pool-create.
-func (c *Connection) CreateTransient(storagePool utilities.StoragePool, flags utilities.CreateFlags) (uuid string, err error) {
+func (c *Connection) CreateTransient(storagePool utilities.StoragePool, flags utilities.PoolCreateFlags) (uuid string, err error) {
 	config, err := marshalPool(storagePool)
 	if err != nil {
 		return "", err
@@ -70,7 +70,7 @@ func (c *Connection) CreateTransient(storagePool utilities.StoragePool, flags ut
 // CreateAs creates and starts a transient pool from virsh-style -as parameters.
 // On success it returns the UUID of the created pool.
 // Equivalent to virsh pool-create-as.
-func (c *Connection) CreateAs(params utilities.CreateAsParams, flags utilities.CreateFlags) (string, error) {
+func (c *Connection) CreateAs(params utilities.CreateAsParams, flags utilities.PoolCreateFlags) (string, error) {
 	model, err := params.BuildModel()
 	if err != nil {
 		return "", wrap("build pool model", err)
@@ -80,7 +80,7 @@ func (c *Connection) CreateAs(params utilities.CreateAsParams, flags utilities.C
 
 // Build builds the underlying storage for a defined pool.
 // ref is a pool name or UUID (virsh-style).
-func (c *Connection) Build(ref string, flags utilities.BuildFlags) (err error) {
+func (c *Connection) Build(ref string, flags utilities.PoolBuildFlags) (err error) {
 	pool, err := c.lookupPool(ref)
 	if err != nil {
 		return err
@@ -92,7 +92,7 @@ func (c *Connection) Build(ref string, flags utilities.BuildFlags) (err error) {
 // Start starts an inactive storage pool.
 // Equivalent to virsh pool-start.
 // ref is a pool name or UUID.
-func (c *Connection) Start(ref string, flags utilities.CreateFlags) (err error) {
+func (c *Connection) Start(ref string, flags utilities.PoolCreateFlags) (err error) {
 	pool, err := c.lookupPool(ref)
 	if err != nil {
 		return err
@@ -114,7 +114,7 @@ func (c *Connection) Destroy(ref string) (err error) {
 
 // Delete deletes the underlying storage resources of a pool.
 // ref is a pool name or UUID.
-func (c *Connection) Delete(ref string, flags utilities.DeleteFlags) (err error) {
+func (c *Connection) Delete(ref string, flags utilities.PoolDeleteFlags) (err error) {
 	pool, err := c.lookupPool(ref)
 	if err != nil {
 		return err
