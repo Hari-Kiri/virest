@@ -78,7 +78,7 @@ func (d *Deps) List(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err)
 		return
 	}
-	result, err := conn.List(utilities.ListFlags(option), utilities.XMLFlags(inactive))
+	result, err := conn.List(utilities.PoolListFlags(option), utilities.PoolXMLFlags(inactive))
 	if err != nil {
 		writeErr(w, httpStatusFor(err), err)
 		return
@@ -144,7 +144,7 @@ func (d *Deps) Detail(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err)
 		return
 	}
-	result, err := conn.Dump(query(r, "uuid"), utilities.XMLFlags(option))
+	result, err := conn.Dump(query(r, "uuid"), utilities.PoolXMLFlags(option))
 	if err != nil {
 		writeErr(w, httpStatusFor(err), err)
 		return
@@ -199,8 +199,8 @@ func (d *Deps) Define(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Option      utilities.DefineFlags `json:"option"`
-		StoragePool utilities.StoragePool          `json:"storagePool"`
+		Option      utilities.PoolDefineFlags `json:"option"`
+		StoragePool utilities.StoragePool     `json:"storagePool"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeErr(w, http.StatusBadRequest, err)
@@ -275,7 +275,7 @@ func (d *Deps) Build(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close()
-	if err := conn.Build(body.Uuid, utilities.BuildFlags(body.Option)); err != nil {
+	if err := conn.Build(body.Uuid, utilities.PoolBuildFlags(body.Option)); err != nil {
 		writeErr(w, httpStatusFor(err), err)
 		return
 	}
@@ -363,7 +363,7 @@ func (d *Deps) Delete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close()
-	if err := conn.Delete(body.Uuid, utilities.DeleteFlags(body.Option)); err != nil {
+	if err := conn.Delete(body.Uuid, utilities.PoolDeleteFlags(body.Option)); err != nil {
 		writeErr(w, httpStatusFor(err), err)
 		return
 	}
@@ -580,8 +580,8 @@ func (d *Deps) CreateTransient(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Option      utilities.CreateFlags `json:"option"`
-		StoragePool utilities.StoragePool          `json:"storagePool"`
+		Option      utilities.PoolCreateFlags `json:"option"`
+		StoragePool utilities.StoragePool     `json:"storagePool"`
 	}
 	if err := decodeJSON(r, &body); err != nil {
 		writeErr(w, http.StatusBadRequest, err)
@@ -629,7 +629,7 @@ func (d *Deps) DefineAs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close()
-	uuid, err := conn.DefineAs(body.Params, utilities.DefineFlags(body.Option))
+	uuid, err := conn.DefineAs(body.Params, utilities.PoolDefineFlags(body.Option))
 	if err != nil {
 		writeErr(w, httpStatusFor(err), err)
 		return
@@ -665,7 +665,7 @@ func (d *Deps) CreateAs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close()
-	uuid, err := conn.CreateAs(body.Params, utilities.CreateFlags(body.Option))
+	uuid, err := conn.CreateAs(body.Params, utilities.PoolCreateFlags(body.Option))
 	if err != nil {
 		writeErr(w, httpStatusFor(err), err)
 		return
@@ -737,7 +737,7 @@ func (d *Deps) Start(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close()
-	if err := conn.Start(body.Uuid, utilities.CreateFlags(body.Option)); err != nil {
+	if err := conn.Start(body.Uuid, utilities.PoolCreateFlags(body.Option)); err != nil {
 		writeErr(w, httpStatusFor(err), err)
 		return
 	}
