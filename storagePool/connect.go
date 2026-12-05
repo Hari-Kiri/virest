@@ -20,7 +20,7 @@ var connectWithAuth = utilities.ConnectWithAuth
 
 // Connection is a handle to a libvirt hypervisor used for storage-pool operations.
 type Connection struct {
-	hv hypervisor
+	hypervisor hypervisor
 }
 
 // Connect opens a connection to the hypervisor at uri.
@@ -30,38 +30,26 @@ func Connect(uri string) (*Connection, error) {
 	if err != nil {
 		return nil, wrap("connect", err)
 	}
+
 	if virestConn.Connect == nil {
 		return nil, errNilLibvirtConnect
 	}
-	return &Connection{hv: &libvirtHypervisor{conn: virestConn.Connect}}, nil
+
+	return &Connection{
+		hypervisor: &libvirtHypervisor{
+			conn: virestConn.Connect,
+		},
+	}, nil
 }
 
 // Close releases the underlying libvirt connection.
-func (c *Connection) Close() error {
-	if c == nil || c.hv == nil {
+func (connection *Connection) Close() error {
+	if connection == nil || connection.hypervisor == nil {
 		return nil
 	}
-	_, err := c.hv.Close()
-	c.hv = nil
-	return wrap("close", err)
-}
 
-// lookupPool looks up a pool by UUID or name (virsh-style ref). Caller must Free.
-// UUID-shaped refs use LookupStoragePoolByUUIDString only (one round-trip).
-func (c *Connection) lookupPool(ref string) (poolHandle, error) {
-	if c == nil || c.hv == nil {
-		return nil, errConnectionClosed
-	}
-	if utilities.LooksLikeUUID(ref) {
-		pool, err := c.hv.LookupStoragePoolByUUIDString(ref)
-		if err != nil {
-			return nil, wrap("lookup storage pool", err)
-		}
-		return pool, nil
-	}
-	pool, err := c.hv.LookupStoragePoolByName(ref)
-	if err != nil {
-		return nil, wrap("lookup storage pool", err)
-	}
-	return pool, nil
+	_, err := connection.hypervisor.Close()
+	connection.hypervisor = nil
+
+	return wrap("close", err)
 }

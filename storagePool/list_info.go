@@ -9,8 +9,8 @@ import (
 
 // Info returns volatile information about a storage pool (usage, state, flags).
 // ref is a pool name or UUID (virsh-style).
-func (c *Connection) Info(ref string) (info Info, err error) {
-	pool, err := c.lookupPool(ref)
+func (connection *Connection) Info(ref string) (info Info, err error) {
+	pool, err := connection.lookupPool(ref)
 	if err != nil {
 		return Info{}, err
 	}
@@ -41,13 +41,14 @@ func (c *Connection) Info(ref string) (info Info, err error) {
 		info.Allocation = poolInfo.Allocation
 		info.Available = poolInfo.Available
 	}
+
 	return info, nil
 }
 
 // List returns storage pools matching listFlags, with XML size fields using xmlFlags.
 // Primary API equivalent to virsh pool-list.
-func (c *Connection) List(listFlags utilities.PoolListFlags, xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
-	pools, err := c.hv.ListAllStoragePools(listFlags.Libvirt())
+func (connection *Connection) List(listFlags utilities.PoolListFlags, xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
+	pools, err := connection.hypervisor.ListAllStoragePools(listFlags.Libvirt())
 	if err != nil {
 		return nil, wrap("list storage pools", err)
 	}
@@ -57,32 +58,36 @@ func (c *Connection) List(listFlags utilities.PoolListFlags, xmlFlags utilities.
 	for i := 0; i < n; i++ {
 		summary, sumErr := summarizePool(pools[i], xmlFlags.Libvirt())
 		freeErr := pools[i].Free()
+
 		if sumErr != nil {
 			_ = freePoolsFrom(pools, i+1)
 			return nil, sumErr
 		}
+
 		if freeErr != nil {
 			_ = freePoolsFrom(pools, i+1)
 			return nil, wrap("free pool", freeErr)
 		}
+
 		result[i] = summary
 	}
+
 	return result, nil
 }
 
 // ListActive lists active pools (virsh pool-list default).
-func (c *Connection) ListActive(xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
-	return c.List(utilities.Flags.Pool.List.Active, xmlFlags)
+func (connection *Connection) ListActive(xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
+	return connection.List(utilities.Flags.Pool.List.Active, xmlFlags)
 }
 
 // ListInactive lists inactive pools (virsh pool-list --inactive).
-func (c *Connection) ListInactive(xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
-	return c.List(utilities.Flags.Pool.List.Inactive, xmlFlags)
+func (connection *Connection) ListInactive(xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
+	return connection.List(utilities.Flags.Pool.List.Inactive, xmlFlags)
 }
 
 // ListAll lists active and inactive pools (virsh pool-list --all).
-func (c *Connection) ListAll(xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
-	return c.List(utilities.Flags.Pool.List.Active|utilities.Flags.Pool.List.Inactive, xmlFlags)
+func (connection *Connection) ListAll(xmlFlags utilities.PoolXMLFlags) ([]PoolSummary, error) {
+	return connection.List(utilities.Flags.Pool.List.Active|utilities.Flags.Pool.List.Inactive, xmlFlags)
 }
 
 func summarizePool(pool poolHandle, xmlFlags libvirt.StorageXMLFlags) (PoolSummary, error) {
@@ -109,6 +114,7 @@ func summarizePool(pool poolHandle, xmlFlags libvirt.StorageXMLFlags) (PoolSumma
 	if model.Available != nil {
 		summary.Available = *model.Available
 	}
+
 	return summary, nil
 }
 
@@ -121,6 +127,7 @@ func loadInfoAttrs(pool poolHandle) (name string, info *libvirt.StoragePoolInfo,
 				return wrap("get pool name", getErr)
 			})
 		},
+
 		func() error {
 			return withPoolRef(pool, "ref pool for info", func() error {
 				var getErr error
@@ -128,6 +135,7 @@ func loadInfoAttrs(pool poolHandle) (name string, info *libvirt.StoragePoolInfo,
 				return wrap("get pool info", getErr)
 			})
 		},
+
 		func() error {
 			return withPoolRef(pool, "ref pool for autostart", func() error {
 				var getErr error
@@ -135,6 +143,7 @@ func loadInfoAttrs(pool poolHandle) (name string, info *libvirt.StoragePoolInfo,
 				return wrap("get pool autostart", getErr)
 			})
 		},
+
 		func() error {
 			return withPoolRef(pool, "ref pool for persistent", func() error {
 				var getErr error
@@ -143,6 +152,7 @@ func loadInfoAttrs(pool poolHandle) (name string, info *libvirt.StoragePoolInfo,
 			})
 		},
 	)
+
 	return name, info, autostart, persistent, err
 }
 
@@ -159,6 +169,7 @@ func loadSummaryAttrs(
 	if err != nil {
 		return model, info, autostart, persistent, err
 	}
+
 	err = withPoolRef(pool, "ref pool for info", func() error {
 		var getErr error
 		info, getErr = pool.GetInfo()
@@ -167,6 +178,7 @@ func loadSummaryAttrs(
 	if err != nil {
 		return model, info, autostart, persistent, err
 	}
+
 	err = withPoolRef(pool, "ref pool for autostart", func() error {
 		var getErr error
 		autostart, getErr = pool.GetAutostart()
@@ -175,6 +187,7 @@ func loadSummaryAttrs(
 	if err != nil {
 		return model, info, autostart, persistent, err
 	}
+
 	err = withPoolRef(pool, "ref pool for persistent", func() error {
 		var getErr error
 		persistent, getErr = pool.IsPersistent()
@@ -189,6 +202,7 @@ func runParallel(tasks ...func() error) error {
 	if n == 0 {
 		return nil
 	}
+
 	var (
 		wg       sync.WaitGroup
 		mu       sync.Mutex
@@ -211,6 +225,7 @@ func runParallel(tasks ...func() error) error {
 		}()
 	}
 	wg.Wait()
+
 	return firstErr
 }
 
@@ -220,10 +235,12 @@ func withPoolRef(pool poolHandle, refOp string, fn func() error) error {
 	if refErr != nil {
 		return wrap(refOp, refErr)
 	}
+
 	fnErr := fn()
 	freeErr := pool.Free()
 	if fnErr != nil {
 		return fnErr
 	}
+
 	return wrap("free pool", freeErr)
 }

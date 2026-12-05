@@ -7,8 +7,8 @@ import (
 	"libvirt.org/go/libvirt"
 )
 
-func newConnectionForTest(hv hypervisor) *Connection {
-	return &Connection{hv: hv}
+func newConnectionForTest(hypervisor hypervisor) *Connection {
+	return &Connection{hypervisor: hypervisor}
 }
 
 type fakeHypervisor struct {
@@ -20,15 +20,15 @@ type fakeHypervisor struct {
 	listErr       error
 	listFlagsSeen libvirt.ConnectListAllStoragePoolsFlags
 
-	poolsByUUID map[string]poolHandle
-	poolsByName map[string]poolHandle
-	lookupErr   error
+	poolsByUUID     map[string]poolHandle
+	poolsByName     map[string]poolHandle
+	lookupErr       error
 	lookupByNameErr error
 
-	definePool   poolHandle
-	defineErr    error
-	defineXML    string
-	defineFlags  libvirt.StoragePoolDefineFlags
+	definePool  poolHandle
+	defineErr   error
+	defineXML   string
+	defineFlags libvirt.StoragePoolDefineFlags
 
 	createTransientPool   poolHandle
 	createTransientErr    error
@@ -218,28 +218,28 @@ type fakePool struct {
 	freeCalls int
 	refCalls  int
 
-	getUUIDErr       error
-	getNameErr       error
-	getInfoErr       error
-	getAutostartErr  error
-	isPersistentErr  error
-	getXMLErr        error
-	buildErr         error
-	createErr        error
-	destroyErr       error
-	deleteErr        error
-	undefineErr      error
-	refreshErr       error
-	setAutostartErr  error
-	refErr           error
-	freeErr          error
+	getUUIDErr      error
+	getNameErr      error
+	getInfoErr      error
+	getAutostartErr error
+	isPersistentErr error
+	getXMLErr       error
+	buildErr        error
+	createErr       error
+	destroyErr      error
+	deleteErr       error
+	undefineErr     error
+	refreshErr      error
+	setAutostartErr error
+	refErr          error
+	freeErr         error
 
-	buildFlags         libvirt.StoragePoolBuildFlags
-	createFlags        libvirt.StoragePoolCreateFlags
-	deleteFlags        libvirt.StoragePoolDeleteFlags
-	refreshFlags       uint32
-	setAutostartValue  *bool
-	getXMLFlags        libvirt.StorageXMLFlags
+	buildFlags        libvirt.StoragePoolBuildFlags
+	createFlags       libvirt.StoragePoolCreateFlags
+	deleteFlags       libvirt.StoragePoolDeleteFlags
+	refreshFlags      uint32
+	setAutostartValue *bool
+	getXMLFlags       libvirt.StorageXMLFlags
 }
 
 func (p *fakePool) Free() error {
